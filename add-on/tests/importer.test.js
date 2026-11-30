@@ -141,15 +141,47 @@ describe('import into LUNA', () => {
   });
 
   describe('track colors', () => {
-    it("maps Logic's color numbers, counted from 1, onto its picker", () => {
-      expect(logic.lunaColor(1)).toBe(0xFFCA3C0F); // first swatch, red
-      expect(logic.lunaColor(9)).toBe(0xFF11C92F); // instrument default, green
-      expect(logic.lunaColor(16)).toBe(0xFF3582D4); // audio default, blue
-      expect(logic.lunaColor(24)).toBe(0xFFCA0FA5); // Stereo Out, magenta
-      expect(logic.lunaColor(25)).toBe(0xFFA33A19); // second row starts
-      expect(logic.lunaColor(96)).toBe(0xFF571C4B); // last swatch
+    const rgb = (n) => { const c = logic.lunaColor(n); return [(c >> 16) & 255, (c >> 8) & 255, c & 255]; };
+    const hue = ([r, g, b]) => {
+      const max = Math.max(r, g, b);
+      const span = max - Math.min(r, g, b);
+      const sixth = max === r ? (g - b) / span : max === g ? 2 + (b - r) / span : 4 + (r - g) / span;
+      return (sixth * 60 + 360) % 360;
+    };
+    const apart = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+
+    it("takes each hue from Logic's picker, counting from 1", () => {
+      // Picker swatches as sampled: red, green, blue, magenta, then the first dark red-brown.
+      for (const [n, swatch] of [[1, [0xCA, 0x3C, 0x0F]], [9, [0x11, 0xC9, 0x2F]], [16, [0x35, 0x82, 0xD4]],
+        [24, [0xCA, 0x0F, 0xA5]], [73, [0x57, 0x2A, 0x1C]]]) {
+        expect(apart(hue(rgb(n)), hue(swatch)), `color ${n}`).toBeLessThan(8);
+      }
       for (const none of [0, 97, -1, 1.5, null, undefined]) expect(logic.lunaColor(none)).toBeUndefined();
-      expect(new Set(Array.from({ length: 96 }, (_, i) => logic.lunaColor(i + 1))).size).toBe(96);
+    });
+
+    // How light a color looks (OKLab lightness, 0..1).
+    const lightness = (n) => {
+      const [r, g, b] = rgb(n).map((v) => v / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+        + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+        - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    };
+
+    it('has no color that is too dark or glaring, and keeps 96 distinct ones', () => {
+      const all = Array.from({ length: 96 }, (_, i) => i + 1);
+      for (const n of all) {
+        expect(lightness(n), `color ${n}`).toBeGreaterThanOrEqual(0.54);
+        expect(lightness(n), `color ${n}`).toBeLessThanOrEqual(0.93);
+        expect(logic.lunaColor(n) >>> 24).toBe(255);
+      }
+      expect(new Set(all.map((n) => logic.lunaColor(n))).size).toBe(96);
+    });
+
+    it('matches the approved palette', () => {
+      const approved = { 16: 0x479CF8, 24: 0xF943CF, 73: 0xD65429, 75: 0xBA822E, 85: 0x38A9AB, 89: 0x4261EC };
+      for (const [n, color] of Object.entries(approved)) {
+        expect(logic.lunaColor(Number(n)) & 0xFFFFFF, `color ${n}`).toBe(color);
+      }
     });
 
     it('colors tracks and summing folders, the same number giving the same color', async () => {

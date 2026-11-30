@@ -232,7 +232,8 @@ class Converter:
         wanted = {outputs.get(o) for o in out} | {f"Bus {s.bus}" for o in out for s in all_sends.get(o, [])}
         seen: set[str] = set()
         while wanted - seen:
-            label = (wanted - seen).pop()
+            # A fixed order: popping from a set varied between runs and reordered the buses.
+            label = min(wanted - seen, key=str)
             seen.add(label)
             if not label or not label.startswith("Bus "):
                 continue

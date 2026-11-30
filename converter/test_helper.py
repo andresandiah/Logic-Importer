@@ -1,6 +1,9 @@
 """Helper tests: security rules, and a real export of a sample project. Run: see README."""
 import json
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -78,6 +81,16 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(status["exportFolder"], str(self.folder / "Song for LUNA"))
         self.assertTrue(any("Reading" in m for m in status["messages"]))
         self.assertEqual(self.call("/manifest")[1]["format"], "logic-to-luna/1")
+
+    def test_converter_output_does_not_change_between_runs(self):
+        results = set()
+        for seed in range(6):
+            out = self.folder / f"out{seed}"
+            subprocess.run([sys.executable, str(Path(helper.__file__).parent / "convert.py"), self.choice,
+                            "--out", str(out), "--skip-plugin-settings"],
+                           check=True, capture_output=True, env={**os.environ, "PYTHONHASHSEED": str(seed)})
+            results.add((out / "Song.lunaimport.json").read_text().replace(str(out), "OUT"))
+        self.assertEqual(len(results), 1)
 
     def test_failed_export_reports_the_reason(self):
         self.call("/pick/project", "POST")

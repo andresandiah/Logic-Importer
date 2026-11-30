@@ -212,7 +212,7 @@ async function runImport() {
     report = ImportReport.build(state.manifest, result);
     state.imported = true;
     mode = 'simplified';
-    progress('Import finished. Check the report in step 3, then save the session in LUNA.');
+    progress('Import finished. Check the report in step 4, then save the session in LUNA.');
     paintReport();
     keepReport();
     paint();

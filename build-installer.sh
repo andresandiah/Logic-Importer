@@ -48,7 +48,7 @@ pkgbuild --analyze --root "$work/root" "$work/components.plist" >/dev/null
 i=0
 while /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" "$work/components.plist" 2>/dev/null; do i=$((i+1)); done
 pkgbuild --root "$work/root" --component-plist "$work/components.plist" --scripts "$here/installer/scripts" \
-  --identifier com.logicimporter.helper --version 0.2.0 --install-location / --ownership recommended "$work/component.pkg" >/dev/null
+  --identifier com.logicimporter.helper --version 0.4.0 --install-location / --ownership recommended "$work/component.pkg" >/dev/null
 mkdir -p "$here/add-on/helper-installer"
 set --
 [ -n "$pkg_id" ] && set -- --sign "$pkg_id"

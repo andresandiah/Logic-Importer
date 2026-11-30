@@ -29,7 +29,7 @@ what to check or fix by hand.
 | In Logic Pro | In LUNA |
 |---|---|
 | Tracks, names and order | Tracks and buses |
-| Track colors | Similar colors on tracks, buses and folders in Logic's track list |
+| Track colors | Rebalanced versions of Logic's colors, keeping each hue closely, on tracks, buses and folders in Logic's track list |
 | **Summing Stacks** | **Summing folders**, including nested ones |
 | Folder Stacks | Grouping folders (without their mixer settings) |
 | Outputs, sends, volume, pan, mute and solo | Routing and mixer |
@@ -166,8 +166,8 @@ The uninstaller has not been tested yet.
 
 ## Known limitations
 
-- Track colors are close matches sampled from a screenshot of Logic's picker. Channels that are
-  not in Logic's track list keep LUNA's default color.
+- Track colors keep Logic's hues closely but are rebalanced: dark shades are brighter and very
+  bright ones calmer, so all are visible in LUNA. Channels that are not in Logic's track list keep LUNA's default color.
 - LUNA cannot load Logic's own plug-ins or instruments. To keep their sound, you can export
   those tracks as audio from Logic.
 - A third-party plug-in loads only if the importer finds its match in LUNA.
@@ -190,10 +190,11 @@ The uninstaller has not been tested yet.
 | Audio exported from LUNA | Whole-dB region gain |
 | Only the SDK's mock LUNA | MIDI, automation, sends, and the new read-back checks for solo, mute, sends and bypass |
 | Browser with mock LUNA | The interface steps and the lock on the install step |
-| Only the SDK's mock LUNA | Track colors (new in 0.3.0) |
-| Version 0.3.0 automated tests | 46 Add On tests and 10 helper tests passed |
+| Real LUNA, on screen, version 0.3.0 | Track colors appeared with the expected Logic hues (too dark; the palette was rebalanced afterwards) |
+| Real LUNA, on screen: a 96-track test session colored by a test script | The 0.4.2 palette: all 96 colors read back correctly and were visually approved. This was not a Logic import |
+| Version 0.4.2 automated tests | 49 Add On tests and 11 helper tests passed |
 
-**Still to verify:** the complete 0.3.0 workflow inside LUNA, how track colors look on screen, the macOS pickers, saving to the
+**Still to verify:** the complete 0.4.2 workflow and new window style inside LUNA, a full Logic import with the 0.4.2 colors, the macOS pickers, saving to the
 chosen folder, automatic startup after a restart, uninstalling, installing from the GitHub
 address, installer signing, and a second Mac. See the full checklist in
 [docs/TESTING.md](docs/TESTING.md).

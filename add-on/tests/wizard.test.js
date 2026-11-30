@@ -142,3 +142,10 @@ it('the page loads every script it needs and has every element the wiring uses',
   }
   for (const [, id] of main.matchAll(/\$\('([a-zA-Z0-9-]+)'\)/g)) expect(html, id).toContain(`id="${id}"`);
 });
+
+it('sends the user to the report step by its real number', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const main = fs.readFileSync(new URL('../main.js', import.meta.url), 'utf8');
+  const number = html.match(/<span class="num">(\d)<\/span> Check the report/)[1];
+  expect(main).toContain(`Check the report in step ${number}`);
+});
